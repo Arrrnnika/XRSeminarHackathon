@@ -5,8 +5,12 @@ using UnityEngine.InputSystem;
 public class CrawlerController : MonoBehaviour
 {
     [Header("Input")] 
-    [SerializeField] private InputActionProperty driveinput;
+    [SerializeField] private InputActionProperty driveinput; //left stick: forward/back (VR convention: left = move)
+    [SerializeField] private InputActionProperty turnInput = new InputActionProperty(
+        new InputAction("Turninput", InputActionType.Value, "<XRController>{RightHand}/{Primary2DAxis}", expectedControlType: "Vector2")); //right stick: left/right (VR convention: right = turn)
     [SerializeField, Range(0f, 0.5f)] private float deadzone = 0.15f; //how much does the joystick have to be pushed to move the robot
+    [Tooltip("While one stick is clearly pushed (over 0.5), the other needs this much to count. Stops accidental curves.")]
+    [SerializeField, Range(0f, 0.8f)] private float secondaryDeadzone = 0.4f;
 
     [Header("Movement")] 
     [SerializeField] private float maxSpeed = 3f;
@@ -40,6 +44,7 @@ public class CrawlerController : MonoBehaviour
     private void OnEnable()
     {
         driveinput.action?.Enable();
+        turnInput.action?.Enable();
     }
     
     private void OnDisable()
@@ -47,6 +52,10 @@ public class CrawlerController : MonoBehaviour
         if (driveinput.reference == null)
         {
             driveinput.action?.Disable();
+        }
+        if (turnInput.reference == null)
+        {
+            turnInput.action?.Disable();
         }
     }
 
@@ -59,18 +68,22 @@ public class CrawlerController : MonoBehaviour
 
     private void Update()
     {
-        Vector2 input = Vector2.zero;
-        if (DriveMode && driveinput.action != null)
+        //Split controls: left stick drives (forward/back only), right stick turns (left/right only)
+        float drive = 0f;
+        float turn = 0f;
+        if (DriveMode)
         {
-            input = driveinput.action.ReadValue<Vector2>();
-        }
-        else
-        {
-            input = Vector2.zero;
+            if (driveinput.action != null) drive = driveinput.action.ReadValue<Vector2>().y;
+            if (turnInput.action != null) turn = turnInput.action.ReadValue<Vector2>().x;
         }
 
-        if (input.magnitude < deadzone)
-            input = Vector2.zero;
+        //While one stick clearly leads, small pushes on the other are ignored (no accidental curves)
+        float driveDeadzone = Mathf.Abs(turn) > 0.5f ? secondaryDeadzone : deadzone;
+        float turnDeadzone = Mathf.Abs(drive) > 0.5f ? secondaryDeadzone : deadzone;
+        if (Mathf.Abs(drive) < driveDeadzone) drive = 0f;
+        if (Mathf.Abs(turn) < turnDeadzone) turn = 0f;
+
+        Vector2 input = new Vector2(turn, drive);
         DriveInput = input.y;
         
         // rotate around surface normal (=crawler axis up is the same)

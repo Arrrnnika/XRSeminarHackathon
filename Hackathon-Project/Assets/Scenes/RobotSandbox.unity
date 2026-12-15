@@ -2274,7 +2274,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Move & turn the robot
+  m_text: Turn the robot left / right
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3537,7 +3537,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Move & turn the robot
+  m_text: Drive forward / back
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6538,14 +6538,6 @@ MonoBehaviour:
       - m_Name: 
         m_Id: 9a332526-9ec6-43f0-854f-0e4239243531
         m_Path: <XRController>{LeftHand}/{Primary2DAxis}
-        m_Interactions: 
-        m_Processors: 
-        m_Groups: 
-        m_Action: Driveinput
-        m_Flags: 0
-      - m_Name: 
-        m_Id: 12475970-1a82-44e0-b1ae-8198e12c8cd7
-        m_Path: <XRController>{RightHand}/{Primary2DAxis}
         m_Interactions: 
         m_Processors: 
         m_Groups: 

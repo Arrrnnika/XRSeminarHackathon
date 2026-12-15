@@ -227,9 +227,13 @@ namespace ShoreBot.EditorTools
             return new[]
             {
                 new ControlInfo { id = "left_stick", buttonName = "Left joystick", label = "JOYSTICK", hand = Hand.Left, kind = ControlKind.Stick,
-                    binding = L + "{Primary2DAxis}", action = "Move & turn the robot",
-                    description = "Push forward or back to drive the robot along the blade, left or right to turn it.",
+                    binding = L + "{Primary2DAxis}", action = "Drive forward / back",
+                    description = "Push forward or back to drive the robot along the blade.",
                     anchor = At(205, 255), ringSize = 0.27f },
+                new ControlInfo { id = "right_stick", buttonName = "Right joystick", label = "JOYSTICK", hand = Hand.Right, kind = ControlKind.Stick,
+                    binding = R + "{Primary2DAxis}", action = "Turn the robot left / right",
+                    description = "Push left or right to turn the robot on the spot.",
+                    anchor = new Vector2(0.658f, 0.364f), ringSize = 0.27f },
                 new ControlInfo { id = "a", buttonName = "A button", label = "A", hand = Hand.Right, kind = ControlKind.Button,
                     binding = R + "{PrimaryButton}", action = "Switch Navigation / Tool mode",
                     description = "Switches between Navigation mode (drive the robot) and Tool mode (use the arm). Press A now to go into Tool mode.",

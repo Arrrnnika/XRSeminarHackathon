@@ -21,9 +21,8 @@ MonoBehaviour:
     kind: 1
     holdSeconds: 0
     binding: <XRController>{LeftHand}/{Primary2DAxis}
-    action: Move & turn the robot
-    description: Push forward or back to drive the robot along the blade, left or
-      right to turn it.
+    action: Drive forward / back
+    description: Push forward or back to drive the robot along the blade.
     toolModeOnly: 0
     inBar: 1
     inTutorial: 1
@@ -36,9 +35,8 @@ MonoBehaviour:
     kind: 1
     holdSeconds: 0
     binding: <XRController>{RightHand}/{Primary2DAxis}
-    action: Move & turn the robot
-    description: Push forward or back to drive the robot along the blade, left or
-      right to turn it.
+    action: Turn the robot left / right
+    description: Push left or right to turn the robot on the spot.
     toolModeOnly: 0
     inBar: 1
     inTutorial: 1
