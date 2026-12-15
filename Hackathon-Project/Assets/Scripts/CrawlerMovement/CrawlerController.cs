@@ -27,6 +27,12 @@ public class CrawlerController : MonoBehaviour
     public bool IsOnSurface { get; private set; }
     public float CurrentSpeed => _currentSpeed;
     public Vector3 SurfaceNormal => _surfaceNormal;
+    public float DriveInput { get; private set; } //joystick forward/back after deadzone, -1..1 (for edge warning)
+    //how far ahead of the pivot the edge check looks (= where the hard stop happens)
+    public float NoseDistance => cameraMount != null
+        ? Vector3.ProjectOnPlane(cameraMount.position - transform.position, transform.up).magnitude
+        : 0.3f;
+    public bool HasSurfaceAt(Vector3 position) => Probe(position, out _);
     
     private float _currentSpeed;
     private Vector3 _surfaceNormal = Vector3.up;
@@ -65,6 +71,7 @@ public class CrawlerController : MonoBehaviour
 
         if (input.magnitude < deadzone)
             input = Vector2.zero;
+        DriveInput = input.y;
         
         // rotate around surface normal (=crawler axis up is the same)
         float yaw = input.x * turnSpeed * Time.deltaTime;
