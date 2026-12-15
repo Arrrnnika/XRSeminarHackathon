@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -33,6 +34,9 @@ public class WorkSpot : MonoBehaviour
     [Header("Events (hook up sounds, haptics, UI…)")]
     public UnityEvent onCrackDetected;
     public UnityEvent onRepaired;
+    //For code (haptics, sound): state = the step the marker/step belongs to (Suspected = scan, Detected = epoxy)
+    public event Action<WorkSpot, SpotState> MarkerReached;
+    public event Action<WorkSpot, SpotState> StepCompleted; //state = new state (Detected or Repaired)
     
     [Header("Surface")]
     [SerializeField] private LayerMask surfaceMask; //CrawlSurface: markers are placed onto the curved blade
@@ -84,6 +88,38 @@ public class WorkSpot : MonoBehaviour
 
     
     
+    /// <summary>
+    /// True while the right tool is close to a marker of the current step (scan or epoxy), done or not.
+    /// radiusScale widens the zone beyond the radius that counts a marker as reached.
+    /// </summary>
+    public bool IsToolInWorkZone(float radiusScale)
+    {
+        if (_toolArm == null || _toolSelector == null || !_toolArm.ToolModeActive)
+            return false;
+
+        Renderer[] markers;
+        float radius;
+        if (State == SpotState.Suspected && _toolSelector.CurrentTool == ToolSelector.ToolType.Scan)
+        {
+            markers = _scanMarkers;
+            radius = scanRadius;
+        }
+        else if (State == SpotState.Detected && _toolSelector.CurrentTool == ToolSelector.ToolType.Epoxy)
+        {
+            markers = _epoxyMarkers;
+            radius = epoxyRadius;
+        }
+        else
+            return false;
+
+        Vector3 toolPosition = _toolArm.ToolHead.position;
+        float zone = radius * radiusScale;
+        foreach (Renderer marker in markers)
+            if (Vector3.Distance(toolPosition, marker.transform.position) <= zone)
+                return true;
+        return false;
+    }
+
     private bool Visit(Renderer[] markers, bool[] done, float radius, Color doneColor)
     {
         Vector3 toolPosition = _toolArm.ToolHead.position;
@@ -95,6 +131,7 @@ public class WorkSpot : MonoBehaviour
             {
                 done[i] = true;
                 markers[i].material.color = doneColor;
+                MarkerReached?.Invoke(this, State);
             }
             if (done[i])
                 doneCount++;
@@ -111,6 +148,7 @@ public class WorkSpot : MonoBehaviour
         ShowState(SpotState.Detected);
         InspectionLog.AddEntry(spotId, InspectionLog.DamageDetected, transform.position);
         onCrackDetected.Invoke();
+        StepCompleted?.Invoke(this, SpotState.Detected);
     }
 
     
@@ -120,6 +158,7 @@ public class WorkSpot : MonoBehaviour
         ShowState(SpotState.Repaired);
         InspectionLog.AddEntry(spotId, InspectionLog.Repaired, transform.position);
         onRepaired.Invoke();
+        StepCompleted?.Invoke(this, SpotState.Repaired);
     }
 
     

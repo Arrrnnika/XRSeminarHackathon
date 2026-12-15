@@ -42,6 +42,7 @@ public class ToolarmController : MonoBehaviour
     public bool IsTouchingSurface { get; private set; }
     public Transform ToolHead => toolHead;
     public Transform ActiveHand => _activeHand; //null when no hand is moving the arm (useful for haptics later on)
+    public bool RightHandActive => _activeHand != null && _activeHand == rightHand;
 
     private Transform _activeHand;
     private Vector3 _targetLocal; //where toolhead should be in robot-local space
