@@ -34,7 +34,8 @@ public class BladeMinimap : MonoBehaviour
     [SerializeField] private RawImage map;
     [SerializeField] private RectTransform dot; //child of the map
     [SerializeField] private TMP_Text title;
-    [SerializeField] private RectTransform overviewIcon; //rotor icon, turned so the active blade points right like on the map
+    [SerializeField] private RectTransform overviewIcon; //rotor icon (fixed orientation, like the real rotor)
+    [SerializeField] private bool mirrorOverview; //tick if the rotor icon looks mirrored compared to the scene
     [SerializeField] private RectTransform overviewDot; //robot position on the rotor icon
     [SerializeField] private float overviewArmLength = 32f;
     [SerializeField] private List<Blade> blades = new List<Blade>();
@@ -54,6 +55,13 @@ public class BladeMinimap : MonoBehaviour
 
     private void Start()
     {
+        if (overviewIcon != null)
+        {
+            overviewIcon.localRotation = Quaternion.identity; //undo the rotation older versions applied
+            Vector3 scale = overviewIcon.localScale;
+            scale.x = Mathf.Abs(scale.x) * (mirrorOverview ? -1f : 1f);
+            overviewIcon.localScale = scale;
+        }
         Show(Detect() ?? (blades.Count > 0 ? blades[0] : null));
     }
 
@@ -107,7 +115,6 @@ public class BladeMinimap : MonoBehaviour
             return;
         if (map != null) map.texture = blade.outline;
         if (title != null) title.text = blade.label;
-        if (overviewIcon != null) overviewIcon.localRotation = Quaternion.Euler(0f, 0f, -blade.overviewAngle);
         foreach (var b in blades)
             if (b.overviewArm != null)
                 b.overviewArm.color = b == blade ? activeArm : inactiveArm;
