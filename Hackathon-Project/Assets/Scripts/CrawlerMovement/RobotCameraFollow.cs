@@ -13,7 +13,7 @@ public class RobotCameraFollow : MonoBehaviour
 
    [SerializeField] private Transform cameraMount;
    [SerializeField] private Transform head; //XR main camera
-   [SerializeField] private FollowMode mode = FollowMode.Locked;
+   [SerializeField] private FollowMode mode = FollowMode.Stabilized; //Stabilized: horizon stays level, only the robot's heading turns the view
    [SerializeField] private float turnSmoothing = 8f;
    [SerializeField] private InputActionProperty recenterInput; //hold down B?
    [SerializeField] private float holdDuration = 3f;
@@ -80,10 +80,17 @@ public class RobotCameraFollow : MonoBehaviour
       _initialized = true;
    }
 
+   //Decouples the view from the robot's tilt (pitch) and roll on the curved blade:
+   //the horizon stays level and only the robot's heading (yaw) is passed on.
    private Quaternion GetStabilizedRotation(Quaternion fallback)
    {
-      Vector3 heading = Vector3.ProjectOnPlane(cameraMount.forward, Vector3.up) +
-                        Vector3.ProjectOnPlane(-cameraMount.up, Vector3.up);
+      Vector3 forwardFlat = Vector3.ProjectOnPlane(cameraMount.forward, Vector3.up);
+      Vector3 intoSurfaceFlat = Vector3.ProjectOnPlane(-cameraMount.up, Vector3.up);
+
+      //Driving straight up/down a vertical surface leaves no usable forward direction.
+      //The more vertical the robot's forward axis gets, the more the view turns towards the surface instead.
+      float verticalness = 1f - Mathf.Clamp01(forwardFlat.magnitude);
+      Vector3 heading = forwardFlat + intoSurfaceFlat * (verticalness * verticalness);
       if (heading.sqrMagnitude < 0.0001f)
       {
          return fallback;
