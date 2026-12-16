@@ -79,8 +79,8 @@ MonoBehaviour:
     holdSeconds: 0
     binding: <XRController>{LeftHand}/{SecondaryButton}
     action: 'Camera: Stabilised / Locked'
-    description: Switches the view between stabilised (horizon stays level) and
-      locked to the robot.
+    description: Switches the view between stabilised (horizon stays level) and locked
+      to the robot.
     toolModeOnly: 0
     inBar: 1
     inTutorial: 1
