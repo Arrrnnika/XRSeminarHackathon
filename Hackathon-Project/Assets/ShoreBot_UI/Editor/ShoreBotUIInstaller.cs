@@ -90,6 +90,7 @@ namespace ShoreBot.EditorTools
             root.transform.SetParent(head, false);
             var cb = root.AddComponent<ControlBar>();
             cb.info = info;
+            cb.toggleModeWithA = false; //the robot's RobotModeController drives the badge (ControlBar.SetToolMode)
             cb.ringPressed = Green;
             cb.ringHighlight = Yellow;
             cb.navigationColor = DotTodo;
@@ -242,6 +243,10 @@ namespace ShoreBot.EditorTools
                     binding = L + "{PrimaryButton}", action = "Switch tool: Scanner / Epoxy filler",
                     description = "Swaps the tool on the arm between the Scanner and the Epoxy filler.",
                     anchor = At(280, 385), ringSize = 0.21f },
+                new ControlInfo { id = "y", buttonName = "Y button", label = "Y", hand = Hand.Left, kind = ControlKind.Button,
+                    binding = L + "{SecondaryButton}", action = "Camera: Stabilised / Locked",
+                    description = "Switches the view between stabilised (horizon stays level) and locked to the robot.",
+                    anchor = At(385, 250), ringSize = 0.21f },
                 new ControlInfo { id = "b", buttonName = "B button", label = "B", hand = Hand.Right, kind = ControlKind.Hold, holdSeconds = 2f,
                     binding = R + "{SecondaryButton}", action = "Hold 2 s: recenter the view",
                     description = "Hold B for 2 seconds to recenter your view straight ahead.",

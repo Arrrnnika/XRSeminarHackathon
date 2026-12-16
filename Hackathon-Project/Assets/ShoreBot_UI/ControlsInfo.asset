@@ -71,6 +71,21 @@ MonoBehaviour:
     inTutorial: 1
     anchor: {x: 0.46666667, y: 0.55}
     ringSize: 0.21
+  - id: y
+    buttonName: Y button
+    label: Y
+    hand: 0
+    kind: 0
+    holdSeconds: 0
+    binding: <XRController>{LeftHand}/{SecondaryButton}
+    action: 'Camera: Stabilised / Locked'
+    description: Switches the view between stabilised (horizon stays level) and
+      locked to the robot.
+    toolModeOnly: 0
+    inBar: 1
+    inTutorial: 1
+    anchor: {x: 0.64166665, y: 0.35714287}
+    ringSize: 0.21
   - id: b
     buttonName: B button
     label: B

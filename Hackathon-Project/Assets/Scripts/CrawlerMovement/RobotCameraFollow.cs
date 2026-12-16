@@ -1,5 +1,5 @@
 using System;
-using Unity.VisualScripting;
+using ShoreBot;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +17,11 @@ public class RobotCameraFollow : MonoBehaviour
    [SerializeField] private float turnSmoothing = 8f;
    [SerializeField] private InputActionProperty recenterInput; //hold down B?
    [SerializeField] private float holdDuration = 3f;
+   [SerializeField] private InputActionProperty switchModeInput = new InputActionProperty(
+      new InputAction("Switch Camera Mode", InputActionType.Button, "<XRController>{LeftHand}/{SecondaryButton}")); //Y: Stabilized <-> Locked
+
+   public FollowMode Mode => mode;
+   public event Action<FollowMode> ModeChanged;
 
    private bool _initialized;
    private float _yawOffset; //how far the head was turned to the left/right inside the XR origin at the last recenter
@@ -26,6 +31,7 @@ public class RobotCameraFollow : MonoBehaviour
    private void OnEnable()
    {
       recenterInput.action?.Enable();
+      switchModeInput.action?.Enable();
    }
 
    private void OnDisable()
@@ -34,12 +40,17 @@ public class RobotCameraFollow : MonoBehaviour
       {
          recenterInput.action?.Disable();
       }
+      if (switchModeInput.reference == null)
+      {
+         switchModeInput.action?.Disable();
+      }
    }
 
    private void Start()
    {
       //Recenter instantly 
       Invoke(nameof(Recenter), 0.5f);
+      UpdateControlLabel();
    }
 
    private void Update()
@@ -50,6 +61,36 @@ public class RobotCameraFollow : MonoBehaviour
       if (_heldtime >= holdDuration)
       {
          Recenter();
+      }
+
+      if (switchModeInput.action != null && switchModeInput.action.WasPressedThisFrame())
+      {
+         SetMode(mode == FollowMode.Stabilized ? FollowMode.Locked : FollowMode.Stabilized);
+         Haptics.Pulse(false, 0.3f, 0.04f); //short tick on the left hand
+      }
+   }
+
+   public void SetMode(FollowMode newMode)
+   {
+      mode = newMode; //the view blends smoothly into the new mode (turnSmoothing)
+      UpdateControlLabel();
+      ModeChanged?.Invoke(mode);
+   }
+
+   //Shows the current camera mode next to Y on the controller overlay
+   private void UpdateControlLabel()
+   {
+      var bar = ControlBar.Instance;
+      if (bar == null || bar.items == null)
+         return;
+      foreach (var item in bar.items)
+      {
+         if (item.id != "y" || item.label == null)
+            continue;
+         string on = "<b>", off = "<color=#A9A7D3>";
+         string stabilised = mode == FollowMode.Stabilized ? on + "Stabilised</b>" : off + "Stabilised</color>";
+         string locked = mode == FollowMode.Locked ? on + "Locked</b>" : off + "Locked</color>";
+         item.label.text = $"<color=#E5CA1B><b>Y</b></color>  Camera: {stabilised} / {locked}";
       }
    }
 
